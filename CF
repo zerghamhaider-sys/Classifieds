@@ -338,6 +338,36 @@
   body.locked .dashboard { display: none; }
   body:not(.locked) #login-screen { display: none; }
 
+  /* ============== TABS ============== */
+  .tab-nav {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    gap: 4px;
+  }
+  .tab-nav button {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+    letter-spacing: -0.01em;
+  }
+  .tab-nav button:hover { color: var(--text); }
+  .tab-nav button.active {
+    color: var(--text);
+    border-bottom-color: var(--emerald);
+    font-weight: 600;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
   /* ============== SCORECARD GRID ============== */
   .scorecard-grid {
     display: grid;
@@ -448,6 +478,12 @@
   </header>
 
   <main>
+    <div class="tab-nav">
+      <button data-tab="sales" class="active">Sales Performance</button>
+      <button data-tab="meetings">Meetings Analytics</button>
+    </div>
+
+    <div class="tab-pane active" id="pane-sales">
     <!-- FILTERS -->
     <div class="filters">
       <div class="filter-group">
@@ -720,6 +756,193 @@
     <div class="footer">
       Single source of truth · Live sync from Google Sheets · PKR · Net values use Revenue After Tax (RAT)
     </div>
+    </div><!-- /pane-sales -->
+
+    <div class="tab-pane" id="pane-meetings">
+      <!-- FILTERS -->
+      <div class="filters">
+        <div class="filter-group">
+          <div class="filter-label">Year</div>
+          <select class="filter-control" id="m-filter-year"><option value="__all__">All years</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Month</div>
+          <select class="filter-control" id="m-filter-month"><option value="__all__">All months</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">City</div>
+          <select class="filter-control" id="m-filter-city"><option value="__all__">All cities</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">ZSM</div>
+          <select class="filter-control" id="m-filter-zsm"><option value="__all__">All ZSMs</option></select>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Verified</div>
+          <select class="filter-control" id="m-filter-verified">
+            <option value="all">All meetings</option>
+            <option value="yes">Verified only</option>
+            <option value="no">Unverified only</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="kpi-grid" id="m-kpi-grid">
+        <div class="loading" style="grid-column: 1 / -1;">Click "Meetings Analytics" tab to load…</div>
+      </div>
+
+      <!-- ROW: TREND + VERIFICATION RATE -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Meeting Volume Trend</div>
+              <div class="panel-sub">Monthly meetings · stacked: verified vs unverified</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="m-chart-trend"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Verification Rate Trend</div>
+              <div class="panel-sub">% meetings within 500m radius · punch integrity</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="m-chart-verif-trend"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ROW: TOP REPS + COMPLIANCE -->
+      <div class="grid-2-eq" style="margin-top: 20px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Top 15 Reps by Meeting Volume</div>
+              <div class="panel-sub">Field activity · attributed reps only (L3 ≠ Unknown)</div>
+            </div>
+          </div>
+          <div class="chart-wrap-lg"><canvas id="m-chart-top-reps"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Compliance — Lowest Verification Rates</div>
+              <div class="panel-sub">Bottom 15 reps with 20+ meetings · low % = punching away from client</div>
+            </div>
+          </div>
+          <div class="chart-wrap-lg"><canvas id="m-chart-verif-rep"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ROW: MEETINGS BY CITY -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Meetings by City</div>
+            <div class="panel-sub">KLI ordering · stacked: verified vs unverified</div>
+          </div>
+        </div>
+        <div class="chart-wrap-lg"><canvas id="m-chart-city"></canvas></div>
+      </div>
+
+      <!-- ROW: MEETINGS BY ZSM + AREA MANAGER -->
+      <div class="grid-2-eq" style="margin-top: 20px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Meetings by ZSM (L1)</div>
+              <div class="panel-sub">Zone Sales Manager rollup</div>
+            </div>
+          </div>
+          <div class="chart-wrap-lg"><canvas id="m-chart-zsm"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Meetings by Area Manager (L2)</div>
+              <div class="panel-sub">Mid-tier rollup</div>
+            </div>
+          </div>
+          <div class="chart-wrap-lg"><canvas id="m-chart-am"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ROW: DAY-OF-WEEK + TIME-OF-DAY -->
+      <div class="grid-2-eq" style="margin-top: 20px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Day-of-Week Pattern</div>
+              <div class="panel-sub">When are field reps in market</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="m-chart-dow"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Time-of-Day Distribution</div>
+              <div class="panel-sub">Hour of meeting punch · 0–23</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="m-chart-tod"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ROW: TOP CLIENTS + REPEAT DISTRIBUTION -->
+      <div class="grid-2-eq" style="margin-top: 20px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Top 15 Most-Met Clients</div>
+              <div class="panel-sub">By meeting count · key accounts (or over-meeting risk)</div>
+            </div>
+          </div>
+          <div class="chart-wrap-lg"><canvas id="m-chart-top-clients"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Meetings-per-Client Distribution</div>
+              <div class="panel-sub">How many clients had N meetings · coverage shape</div>
+            </div>
+          </div>
+          <div class="chart-wrap-lg"><canvas id="m-chart-client-dist"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ROW: DETAIL TABLE -->
+      <div class="panel" style="margin-top: 20px;">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Meetings Detail</div>
+            <div class="panel-sub">Most recent first · current filter · capped at 500 rows for browser performance</div>
+          </div>
+          <div class="panel-sub" id="m-table-meta"></div>
+        </div>
+        <div class="table-scroll">
+          <table id="m-meetings-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Client</th>
+                <th>Rep (L3)</th>
+                <th>ZSM (L1)</th>
+                <th>City</th>
+                <th>Verified</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer">
+        Meetings Analytics · Live sync from Google Sheets · Verification = punch within 500m of client coordinates
+      </div>
+    </div><!-- /pane-meetings -->
   </main>
 </div>
 
@@ -729,7 +952,10 @@
    ========================================================= */
 const SHEET_ID = '1tPmUjW5VecoU_QWeSy3c9x_S0q6rRMmJcLLjjdULLXo';
 const GID = '1084183110';
+const MEETINGS_GID = '621148293';
 const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
+const MEETINGS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${MEETINGS_GID}`;
+const MEETINGS_CACHE_KEY = 'zameen_meetings_csv_cache_v1';
 const ACCESS_PASSWORD = '7862';
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const CACHE_KEY = 'zameen_dashboard_csv_cache_v1';
@@ -856,6 +1082,15 @@ const state = {
   charts: {},
   sortKey: 'achievement',
   sortDir: 'desc',
+  activeTab: 'sales',
+  meetings: {
+    rows: [],
+    filtered: [],
+    loaded: false,
+    loading: false,
+    filters: { year: '__all__', month: '__all__', city: '__all__', zsm: '__all__', verified: 'all' },
+    charts: {},
+  },
 };
 
 function targetField(row, product) {
@@ -2479,6 +2714,765 @@ document.querySelectorAll('#rep-table thead th').forEach(th => {
     if (state.sortKey === k) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
     else { state.sortKey = k; state.sortDir = ['salesperson','team','zsm','status'].includes(k) ? 'asc' : 'desc'; }
     renderTable();
+  });
+});
+
+/* =========================================================================
+   ============== MEETINGS ANALYTICS TAB ===================================
+   ========================================================================= */
+
+const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_LABELS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- Meetings: fetch + parse ---------- */
+async function loadMeetingsData(forceRefresh = false) {
+  if (!forceRefresh) {
+    const cached = sessionStorage.getItem(MEETINGS_CACHE_KEY);
+    if (cached) {
+      try {
+        const { ts, csv } = JSON.parse(cached);
+        if (Date.now() - ts < CACHE_TTL_MS) return { csv, cachedAt: new Date(ts), fromCache: true };
+      } catch (_) {}
+    }
+  }
+  const res = await fetch(MEETINGS_CSV_URL, { redirect: 'follow' });
+  if (!res.ok) throw new Error(`Failed to fetch meetings sheet: ${res.status}`);
+  const csv = await res.text();
+  const ts = Date.now();
+  try { sessionStorage.setItem(MEETINGS_CACHE_KEY, JSON.stringify({ ts, csv })); } catch (_) {}
+  return { csv, cachedAt: new Date(ts), fromCache: false };
+}
+
+function parseMeetingsCsv(csv) {
+  const result = Papa.parse(csv, { header: true, dynamicTyping: false, skipEmptyLines: true });
+  return result.data.map(r => normalizeMeeting(r)).filter(r => r);
+}
+
+function normalizeMeeting(r) {
+  const dateStr = (r['time_task_added_local'] || '').trim();
+  if (!dateStr) return null;
+  const m = dateStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{1,2}):(\d{1,2})/);
+  let date = null;
+  if (m) date = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6]);
+  if (!date || isNaN(date.getTime())) return null;
+
+  const verified = (r['is_verified'] || '').trim().toLowerCase();
+  if (verified !== 'yes' && verified !== 'no') return null; // skip stray rows where is_verified got polluted
+
+  return {
+    taskId: (r['task_nk'] || '').trim(),
+    date,
+    monthKey: `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`,
+    accountId: (r['account_nk'] || '').trim(),
+    accountName: (r['account_name'] || '').trim(),
+    zsm: (r['salesperson_l1_name_en'] || '').trim(),
+    areaManager: (r['salesperson_l2_name_en'] || '').trim(),
+    rep: (r['salesperson_l3_name_en'] || '').trim() || 'Unknown',
+    city: (r['city'] || '').trim(),
+    isVerified: verified === 'yes',
+    dow: date.getDay(),
+    hour: date.getHours(),
+  };
+}
+
+/* ---------- Meetings: filtering + helpers ---------- */
+function applyMeetingFilters() {
+  const f = state.meetings.filters;
+  const cap = monthEndCap();
+  state.meetings.filtered = state.meetings.rows.filter(r => {
+    if (!r.date || r.date > cap) return false;
+    if (f.year !== '__all__' && r.date.getFullYear() !== +f.year) return false;
+    if (f.month !== '__all__' && r.date.getMonth() + 1 !== +f.month) return false;
+    if (f.city !== '__all__' && r.city !== f.city) return false;
+    if (f.zsm !== '__all__' && r.zsm !== f.zsm) return false;
+    if (f.verified === 'yes' && !r.isVerified) return false;
+    if (f.verified === 'no' && r.isVerified) return false;
+    return true;
+  });
+}
+
+function destroyMChart(key) {
+  if (state.meetings.charts[key]) { state.meetings.charts[key].destroy(); delete state.meetings.charts[key]; }
+}
+
+/* ---------- Meetings: filter dropdowns ---------- */
+function buildMeetingFilterOptions() {
+  const cap = monthEndCap();
+  const valid = state.meetings.rows.filter(r => r.date && r.date <= cap);
+
+  // Year
+  const years = [...new Set(valid.map(r => r.date.getFullYear()))].sort();
+  const ySel = document.getElementById('m-filter-year');
+  ySel.innerHTML = '<option value="__all__">All years</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+  // Default to latest year
+  if (state.meetings.filters.year === '__all__' && years.length) {
+    state.meetings.filters.year = String(Math.max(...years));
+  }
+  if (years.map(String).includes(state.meetings.filters.year)) ySel.value = state.meetings.filters.year;
+
+  populateMeetingMonthFilter();
+
+  // City — KLI ordered
+  const cities = kliSortKeys([...new Set(valid.map(r => r.city).filter(Boolean))], (k) => k, (a, b) => a.localeCompare(b));
+  const cSel = document.getElementById('m-filter-city');
+  cSel.innerHTML = '<option value="__all__">All cities</option>' + cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+  // ZSM
+  const zsms = [...new Set(valid.map(r => r.zsm).filter(Boolean))].sort();
+  const zSel = document.getElementById('m-filter-zsm');
+  zSel.innerHTML = '<option value="__all__">All ZSMs</option>' + zsms.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+}
+
+function populateMeetingMonthFilter() {
+  const cap = monthEndCap();
+  const yf = state.meetings.filters.year;
+  const months = [...new Set(
+    state.meetings.rows.filter(r => r.date && r.date <= cap)
+      .filter(r => yf === '__all__' || r.date.getFullYear() === +yf)
+      .map(r => r.date.getMonth() + 1)
+  )].sort((a,b) => a-b);
+  const sel = document.getElementById('m-filter-month');
+  const cur = state.meetings.filters.month;
+  sel.innerHTML = '<option value="__all__">All months</option>' + months.map(m => `<option value="${m}">${MONTH_NAMES[m-1]}</option>`).join('');
+  sel.value = months.map(String).includes(cur) ? cur : '__all__';
+  state.meetings.filters.month = sel.value;
+}
+
+/* ---------- Meetings: KPI strip ---------- */
+function mRenderKPIs() {
+  const m = state.meetings.filtered;
+  const total = m.length;
+  const verified = m.filter(r => r.isVerified).length;
+  const verifRate = total > 0 ? verified / total : null;
+  const uniqueClients = new Set(m.map(r => r.accountId)).size;
+  const attributedReps = new Set(m.filter(r => r.rep && r.rep !== 'Unknown').map(r => r.rep)).size;
+  const attributedCount = m.filter(r => r.rep && r.rep !== 'Unknown').length;
+  const avgPerRep = attributedReps > 0 ? attributedCount / attributedReps : null;
+
+  // Top city
+  const cityCount = {};
+  for (const r of m) {
+    if (!r.city) continue;
+    cityCount[r.city] = (cityCount[r.city] || 0) + 1;
+  }
+  const topCityEntry = Object.entries(cityCount).sort((a,b) => b[1] - a[1])[0];
+  const topCityShare = topCityEntry && total > 0 ? (topCityEntry[1] / total * 100).toFixed(0) + '%' : '—';
+
+  // MoM delta — when a specific year+month is pinned
+  const f = state.meetings.filters;
+  let delta = null;
+  if (f.year !== '__all__' && f.month !== '__all__') {
+    const y = +f.year, mn = +f.month;
+    let prevY = y, prevM = mn - 1;
+    if (prevM === 0) { prevM = 12; prevY -= 1; }
+    const prev = state.meetings.rows.filter(r =>
+      r.date && r.date.getFullYear() === prevY && r.date.getMonth() + 1 === prevM &&
+      (f.city === '__all__' || r.city === f.city) &&
+      (f.zsm === '__all__' || r.zsm === f.zsm) &&
+      (f.verified === 'all' || (f.verified === 'yes' ? r.isVerified : !r.isVerified))
+    ).length;
+    if (prev > 0) delta = (total - prev) / prev;
+  }
+
+  const verifClass = verifRate == null ? 'pill-dim' :
+    verifRate >= 0.7 ? 'pill-emerald' : verifRate >= 0.5 ? 'pill-gold' : 'pill-crimson';
+  const verifAccent = verifRate == null ? '' :
+    verifRate >= 0.7 ? 'accent-emerald' : verifRate >= 0.5 ? 'accent-gold' : 'accent-crimson';
+
+  document.getElementById('m-kpi-grid').innerHTML = `
+    <div class="kpi-card accent-emerald">
+      <div class="kpi-label">Total Meetings</div>
+      <div class="kpi-value num">${total.toLocaleString()}</div>
+      <div class="kpi-sub">${delta == null ? '<span style="color:var(--text-faint)">no prior month</span>' :
+        `<span class="${delta>=0?'delta-up':'delta-down'}">${delta>=0?'▲':'▼'} ${(Math.abs(delta)*100).toFixed(1)}%</span> vs prior month`}</div>
+    </div>
+    <div class="kpi-card ${verifAccent}">
+      <div class="kpi-label">Verification Rate</div>
+      <div class="kpi-value num">${verifRate == null ? '—' : (verifRate*100).toFixed(1) + '%'}</div>
+      <div class="kpi-sub"><span class="pill ${verifClass}">${verifRate == null ? 'no data' : verifRate >= 0.7 ? 'Healthy' : verifRate >= 0.5 ? 'Watch' : 'Suspect'}</span> · ${verified.toLocaleString()} of ${total.toLocaleString()} within 500m</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unique Clients Met</div>
+      <div class="kpi-value num">${uniqueClients.toLocaleString()}</div>
+      <div class="kpi-sub">distinct accounts in scope</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Attributed Reps</div>
+      <div class="kpi-value num">${attributedReps}</div>
+      <div class="kpi-sub">${(m.length - attributedCount).toLocaleString()} meetings unattributed (L3 = Unknown)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Meetings / Rep</div>
+      <div class="kpi-value num">${avgPerRep == null ? '—' : avgPerRep.toFixed(1)}</div>
+      <div class="kpi-sub">attributed reps only</div>
+    </div>
+    <div class="kpi-card accent-gold">
+      <div class="kpi-label">Top City</div>
+      <div class="kpi-value num" style="font-size:18px;">${topCityEntry ? escapeHtml(topCityEntry[0]) : '—'}</div>
+      <div class="kpi-sub">${topCityEntry ? `${topCityEntry[1].toLocaleString()} meetings · ${topCityShare} of total` : ''}</div>
+    </div>
+  `;
+}
+
+/* ---------- Meetings: trend (stacked verified/unverified by month) ---------- */
+function mRenderTrend() {
+  destroyMChart('trend');
+  const byMonth = {};
+  for (const r of state.meetings.filtered) {
+    if (!byMonth[r.monthKey]) byMonth[r.monthKey] = { verified: 0, unverified: 0 };
+    if (r.isVerified) byMonth[r.monthKey].verified++;
+    else byMonth[r.monthKey].unverified++;
+  }
+  const months = Object.keys(byMonth).sort();
+  const labels = months.map(fmtMonth);
+
+  const ctx = document.getElementById('m-chart-trend').getContext('2d');
+  state.meetings.charts.trend = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Verified', data: months.map(m => byMonth[m].verified),
+          backgroundColor: COLORS.emerald, borderRadius: 3, borderSkipped: false, stack: 'm',
+          datalabels: { display: false } },
+        { label: 'Unverified', data: months.map(m => byMonth[m].unverified),
+          backgroundColor: 'rgba(255, 75, 75, 0.55)', borderRadius: 3, borderSkipped: false, stack: 'm',
+          datalabels: {
+            display: 'auto', anchor: 'end', align: 'end', offset: 2,
+            color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+            formatter: (_, c) => {
+              const total = c.chart.data.datasets.reduce((s, ds) => s + (ds.data[c.dataIndex] || 0), 0);
+              return total > 0 ? total.toLocaleString() : '';
+            },
+            clamp: true, clip: false,
+          } },
+      ]
+    },
+    options: { ...baseChartOpts,
+      layout: { padding: { top: 24 } },
+      plugins: { ...baseChartOpts.plugins,
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y.toLocaleString()}` } }
+      },
+      scales: {
+        x: { ...baseChartOpts.scales.x, stacked: true, grid: { display: false } },
+        y: { ...baseChartOpts.scales.y, stacked: true,
+             ticks: { ...baseChartOpts.scales.y.ticks, callback: v => v.toLocaleString() } },
+      }
+    }
+  });
+}
+
+/* ---------- Meetings: verification rate trend ---------- */
+function mRenderVerifTrend() {
+  destroyMChart('verifTrend');
+  const byMonth = {};
+  for (const r of state.meetings.filtered) {
+    if (!byMonth[r.monthKey]) byMonth[r.monthKey] = { v: 0, t: 0 };
+    byMonth[r.monthKey].t++;
+    if (r.isVerified) byMonth[r.monthKey].v++;
+  }
+  const months = Object.keys(byMonth).sort();
+  const labels = months.map(fmtMonth);
+  const rates = months.map(m => byMonth[m].t > 0 ? byMonth[m].v / byMonth[m].t * 100 : null);
+
+  const ctx = document.getElementById('m-chart-verif-trend').getContext('2d');
+  state.meetings.charts.verifTrend = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Verification Rate',
+        data: rates,
+        borderColor: COLORS.emerald, backgroundColor: 'rgba(0,166,81,0.08)',
+        borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
+        pointBackgroundColor: rates.map(r => r == null ? COLORS.textFaint :
+          r >= 70 ? COLORS.emerald : r >= 50 ? COLORS.gold : COLORS.crimson),
+        pointBorderColor: COLORS.bg, pointBorderWidth: 1,
+        fill: true, tension: 0.25,
+        datalabels: {
+          display: 'auto', anchor: 'end', align: 'top', offset: 6,
+          color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+          formatter: (v) => v == null ? '' : v.toFixed(0) + '%',
+        }
+      }]
+    },
+    options: { ...baseChartOpts,
+      layout: { padding: { top: 24 } },
+      plugins: { ...baseChartOpts.plugins, legend: { display: false },
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => `${c.parsed.y.toFixed(1)}% verified` } }
+      },
+      scales: {
+        ...baseChartOpts.scales,
+        y: { ...baseChartOpts.scales.y, min: 0, max: 100,
+             ticks: { ...baseChartOpts.scales.y.ticks, callback: v => v + '%' } },
+      }
+    }
+  });
+}
+
+/* ---------- Meetings: top reps + compliance ---------- */
+function mRenderTopAndCompliance() {
+  destroyMChart('topReps');
+  destroyMChart('verifRep');
+
+  const byRep = {};
+  for (const r of state.meetings.filtered) {
+    if (!r.rep || r.rep === 'Unknown') continue;
+    if (!byRep[r.rep]) byRep[r.rep] = { name: r.rep, total: 0, verified: 0 };
+    byRep[r.rep].total++;
+    if (r.isVerified) byRep[r.rep].verified++;
+  }
+  const reps = Object.values(byRep);
+
+  // Top 15 by volume
+  const top = [...reps].sort((a,b) => b.total - a.total).slice(0, 15);
+  const ctxTop = document.getElementById('m-chart-top-reps').getContext('2d');
+  state.meetings.charts.topReps = new Chart(ctxTop, {
+    type: 'bar',
+    data: {
+      labels: top.map(r => r.name),
+      datasets: [{
+        data: top.map(r => r.total),
+        backgroundColor: COLORS.emerald,
+        borderRadius: 4, borderSkipped: false,
+        datalabels: {
+          display: 'auto', anchor: 'end', align: 'end', offset: 4,
+          color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+          formatter: (v, c) => {
+            const r = top[c.dataIndex];
+            const pct = r.total > 0 ? Math.round(r.verified/r.total*100) + '%' : '—';
+            return `${v.toLocaleString()} (${pct} ✓)`;
+          },
+          clamp: true, clip: false,
+        }
+      }]
+    },
+    options: { ...baseChartOpts, indexAxis: 'y',
+      layout: { padding: { right: 130 } },
+      plugins: { ...baseChartOpts.plugins, legend: { display: false },
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => {
+            const r = top[c.dataIndex];
+            return [`${r.total.toLocaleString()} meetings`, `${r.verified} verified (${(r.verified/r.total*100).toFixed(0)}%)`];
+          } } }
+      },
+      scales: {
+        x: { ...baseChartOpts.scales.x,
+             ticks: { ...baseChartOpts.scales.x.ticks, callback: v => v.toLocaleString() } },
+        y: { ...baseChartOpts.scales.y, grid: { display: false } },
+      }
+    }
+  });
+
+  // Compliance: bottom 15 by verification rate (with 20+ meetings to avoid noise)
+  const compliance = reps
+    .filter(r => r.total >= 20)
+    .map(r => ({ ...r, rate: r.verified / r.total }))
+    .sort((a,b) => a.rate - b.rate)
+    .slice(0, 15);
+
+  const ctxComp = document.getElementById('m-chart-verif-rep').getContext('2d');
+  if (!compliance.length) {
+    if (ctxComp) {
+      const c = ctxComp; c.clearRect(0,0,c.canvas.width, c.canvas.height);
+    }
+    return;
+  }
+  state.meetings.charts.verifRep = new Chart(ctxComp, {
+    type: 'bar',
+    data: {
+      labels: compliance.map(r => r.name),
+      datasets: [{
+        data: compliance.map(r => r.rate * 100),
+        backgroundColor: compliance.map(r =>
+          r.rate < 0.5 ? COLORS.crimson : r.rate < 0.7 ? COLORS.gold : COLORS.emerald),
+        borderRadius: 4, borderSkipped: false,
+        datalabels: {
+          display: 'auto', anchor: 'end', align: 'end', offset: 4,
+          color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+          formatter: (v, c) => {
+            const r = compliance[c.dataIndex];
+            return `${v.toFixed(0)}% (${r.total} mtgs)`;
+          },
+          clamp: true, clip: false,
+        }
+      }]
+    },
+    options: { ...baseChartOpts, indexAxis: 'y',
+      layout: { padding: { right: 130 } },
+      plugins: { ...baseChartOpts.plugins, legend: { display: false },
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => {
+            const r = compliance[c.dataIndex];
+            return [`${(r.rate*100).toFixed(1)}% verified`, `${r.verified}/${r.total} meetings within 500m`];
+          } } }
+      },
+      scales: {
+        x: { ...baseChartOpts.scales.x, min: 0, max: 100,
+             ticks: { ...baseChartOpts.scales.x.ticks, callback: v => v + '%' } },
+        y: { ...baseChartOpts.scales.y, grid: { display: false } },
+      }
+    }
+  });
+}
+
+/* ---------- Meetings: by city (KLI, stacked) ---------- */
+function mRenderCity() {
+  destroyMChart('city');
+  const byCity = {};
+  for (const r of state.meetings.filtered) {
+    if (!r.city) continue;
+    if (!byCity[r.city]) byCity[r.city] = { v: 0, u: 0 };
+    if (r.isVerified) byCity[r.city].v++;
+    else byCity[r.city].u++;
+  }
+  const cities = kliSortKeys(Object.keys(byCity), (k) => k,
+    (a, b) => (byCity[b].v + byCity[b].u) - (byCity[a].v + byCity[a].u));
+
+  const ctx = document.getElementById('m-chart-city').getContext('2d');
+  state.meetings.charts.city = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: cities,
+      datasets: [
+        { label: 'Verified', data: cities.map(c => byCity[c].v),
+          backgroundColor: COLORS.emerald, borderRadius: 3, borderSkipped: false, stack: 'c',
+          datalabels: { display: false } },
+        { label: 'Unverified', data: cities.map(c => byCity[c].u),
+          backgroundColor: 'rgba(255,75,75,0.55)', borderRadius: 3, borderSkipped: false, stack: 'c',
+          datalabels: {
+            display: 'auto', anchor: 'end', align: 'end', offset: 2,
+            color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+            formatter: (_, c) => {
+              const total = c.chart.data.datasets.reduce((s, ds) => s + (ds.data[c.dataIndex] || 0), 0);
+              return total > 0 ? total.toLocaleString() : '';
+            },
+            clamp: true, clip: false,
+          } },
+      ]
+    },
+    options: { ...baseChartOpts,
+      layout: { padding: { top: 24 } },
+      plugins: { ...baseChartOpts.plugins,
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y.toLocaleString()}` } }
+      },
+      scales: {
+        x: { ...baseChartOpts.scales.x, stacked: true, grid: { display: false } },
+        y: { ...baseChartOpts.scales.y, stacked: true,
+             ticks: { ...baseChartOpts.scales.y.ticks, callback: v => v.toLocaleString() } },
+      }
+    }
+  });
+}
+
+/* ---------- Meetings: by ZSM + Area Manager ---------- */
+function mRenderManagerRollups() {
+  const buildBars = (canvasId, key, byKey, sortFn) => {
+    destroyMChart(key);
+    const ranked = Object.entries(byKey)
+      .filter(([n]) => n && n !== 'Unknown')
+      .sort(sortFn)
+      .slice(0, 15);
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    state.meetings.charts[key] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ranked.map(([n]) => n),
+        datasets: [{
+          data: ranked.map(([, v]) => v.total),
+          backgroundColor: ranked.map(([, v]) => {
+            const rate = v.total > 0 ? v.verified/v.total : 0;
+            return rate >= 0.7 ? COLORS.emerald : rate >= 0.5 ? COLORS.gold : COLORS.crimson;
+          }),
+          borderRadius: 4, borderSkipped: false,
+          datalabels: {
+            display: 'auto', anchor: 'end', align: 'end', offset: 4,
+            color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+            formatter: (v, c) => {
+              const [, val] = ranked[c.dataIndex];
+              const pct = val.total > 0 ? Math.round(val.verified/val.total*100) + '%' : '—';
+              return `${v.toLocaleString()} (${pct} ✓)`;
+            },
+            clamp: true, clip: false,
+          }
+        }]
+      },
+      options: { ...baseChartOpts, indexAxis: 'y',
+        layout: { padding: { right: 130 } },
+        plugins: { ...baseChartOpts.plugins, legend: { display: false } },
+        scales: {
+          x: { ...baseChartOpts.scales.x,
+               ticks: { ...baseChartOpts.scales.x.ticks, callback: v => v.toLocaleString() } },
+          y: { ...baseChartOpts.scales.y, grid: { display: false } },
+        }
+      }
+    });
+  };
+
+  const byZsm = {}, byAm = {};
+  for (const r of state.meetings.filtered) {
+    if (r.zsm) {
+      if (!byZsm[r.zsm]) byZsm[r.zsm] = { total: 0, verified: 0 };
+      byZsm[r.zsm].total++; if (r.isVerified) byZsm[r.zsm].verified++;
+    }
+    if (r.areaManager && r.areaManager !== 'Unknown') {
+      if (!byAm[r.areaManager]) byAm[r.areaManager] = { total: 0, verified: 0 };
+      byAm[r.areaManager].total++; if (r.isVerified) byAm[r.areaManager].verified++;
+    }
+  }
+  buildBars('m-chart-zsm', 'zsm', byZsm, (a,b) => b[1].total - a[1].total);
+  buildBars('m-chart-am', 'am', byAm, (a,b) => b[1].total - a[1].total);
+}
+
+/* ---------- Meetings: day-of-week + time-of-day ---------- */
+function mRenderDowAndTod() {
+  destroyMChart('dow'); destroyMChart('tod');
+
+  const dowCount = [0,0,0,0,0,0,0];
+  const todCount = Array(24).fill(0);
+  for (const r of state.meetings.filtered) {
+    dowCount[r.dow]++;
+    todCount[r.hour]++;
+  }
+
+  const ctxDow = document.getElementById('m-chart-dow').getContext('2d');
+  state.meetings.charts.dow = new Chart(ctxDow, {
+    type: 'bar',
+    data: {
+      labels: DOW_LABELS,
+      datasets: [{
+        data: dowCount,
+        backgroundColor: COLORS.emerald,
+        borderRadius: 3, borderSkipped: false,
+        datalabels: {
+          display: 'auto', anchor: 'end', align: 'end', offset: 2,
+          color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+          formatter: (v) => v > 0 ? v.toLocaleString() : '',
+        }
+      }]
+    },
+    options: { ...baseChartOpts,
+      layout: { padding: { top: 24 } },
+      plugins: { ...baseChartOpts.plugins, legend: { display: false },
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => `${c.parsed.y.toLocaleString()} meetings` } } },
+      scales: {
+        x: { ...baseChartOpts.scales.x, grid: { display: false } },
+        y: { ...baseChartOpts.scales.y,
+             ticks: { ...baseChartOpts.scales.y.ticks, callback: v => v.toLocaleString() } },
+      }
+    }
+  });
+
+  const ctxTod = document.getElementById('m-chart-tod').getContext('2d');
+  state.meetings.charts.tod = new Chart(ctxTod, {
+    type: 'bar',
+    data: {
+      labels: Array.from({length: 24}, (_, i) => `${i}h`),
+      datasets: [{
+        data: todCount,
+        backgroundColor: COLORS.gold,
+        borderRadius: 2, borderSkipped: false,
+        datalabels: { display: false }
+      }]
+    },
+    options: { ...baseChartOpts,
+      plugins: { ...baseChartOpts.plugins, legend: { display: false },
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => `${c.parsed.y.toLocaleString()} meetings at ${c.label}` } } },
+      scales: {
+        x: { ...baseChartOpts.scales.x, grid: { display: false } },
+        y: { ...baseChartOpts.scales.y,
+             ticks: { ...baseChartOpts.scales.y.ticks, callback: v => v.toLocaleString() } },
+      }
+    }
+  });
+}
+
+/* ---------- Meetings: top clients + per-client distribution ---------- */
+function mRenderClients() {
+  destroyMChart('topClients'); destroyMChart('clientDist');
+
+  const byClient = {};
+  for (const r of state.meetings.filtered) {
+    const k = r.accountId || r.accountName;
+    if (!k) continue;
+    if (!byClient[k]) byClient[k] = { name: r.accountName || r.accountId, count: 0 };
+    byClient[k].count++;
+  }
+  const clients = Object.values(byClient);
+  const top = [...clients].sort((a,b) => b.count - a.count).slice(0, 15);
+
+  const ctxTop = document.getElementById('m-chart-top-clients').getContext('2d');
+  state.meetings.charts.topClients = new Chart(ctxTop, {
+    type: 'bar',
+    data: {
+      labels: top.map(c => c.name),
+      datasets: [{
+        data: top.map(c => c.count),
+        backgroundColor: COLORS.gold,
+        borderRadius: 4, borderSkipped: false,
+        datalabels: {
+          display: 'auto', anchor: 'end', align: 'end', offset: 4,
+          color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+          formatter: (v) => v.toLocaleString(),
+          clamp: true, clip: false,
+        }
+      }]
+    },
+    options: { ...baseChartOpts, indexAxis: 'y',
+      layout: { padding: { right: 70 } },
+      plugins: { ...baseChartOpts.plugins, legend: { display: false } },
+      scales: {
+        x: { ...baseChartOpts.scales.x,
+             ticks: { ...baseChartOpts.scales.x.ticks, callback: v => v.toLocaleString() } },
+        y: { ...baseChartOpts.scales.y, grid: { display: false } },
+      }
+    }
+  });
+
+  // Distribution buckets
+  const buckets = { '1': 0, '2-5': 0, '6-10': 0, '11-20': 0, '21+': 0 };
+  for (const c of clients) {
+    if (c.count === 1) buckets['1']++;
+    else if (c.count <= 5) buckets['2-5']++;
+    else if (c.count <= 10) buckets['6-10']++;
+    else if (c.count <= 20) buckets['11-20']++;
+    else buckets['21+']++;
+  }
+  const ctxDist = document.getElementById('m-chart-client-dist').getContext('2d');
+  state.meetings.charts.clientDist = new Chart(ctxDist, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(buckets),
+      datasets: [{
+        data: Object.values(buckets),
+        backgroundColor: [COLORS.crimson, 'rgba(201,160,80,0.55)', COLORS.gold, COLORS.emerald, 'rgba(0,166,81,0.55)'],
+        borderRadius: 4, borderSkipped: false,
+        datalabels: {
+          display: 'auto', anchor: 'end', align: 'end', offset: 2,
+          color: COLORS.text, ...labelPill, font: LABEL_FONT_SM,
+          formatter: (v) => v.toLocaleString() + ' clients',
+        }
+      }]
+    },
+    options: { ...baseChartOpts,
+      layout: { padding: { top: 28 } },
+      plugins: { ...baseChartOpts.plugins, legend: { display: false },
+        tooltip: { ...baseChartOpts.plugins.tooltip,
+          callbacks: { label: (c) => `${c.parsed.y.toLocaleString()} clients with ${c.label} meetings` } } },
+      scales: {
+        x: { ...baseChartOpts.scales.x, grid: { display: false },
+             title: { display: true, text: 'Meetings per client', color: COLORS.textDim, font: { family: 'Inter', size: 10, weight: '500' } } },
+        y: { ...baseChartOpts.scales.y,
+             ticks: { ...baseChartOpts.scales.y.ticks, callback: v => v.toLocaleString() } },
+      }
+    }
+  });
+}
+
+/* ---------- Meetings: detail table ---------- */
+function mRenderTable() {
+  const rows = [...state.meetings.filtered]
+    .sort((a, b) => b.date - a.date)
+    .slice(0, 500);
+
+  const tbody = document.querySelector('#m-meetings-table tbody');
+  document.getElementById('m-table-meta').textContent =
+    `${state.meetings.filtered.length.toLocaleString()} meetings · showing latest ${rows.length}`;
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No meetings match the current filter.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const ts = `${r.date.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })} · ${String(r.date.getHours()).padStart(2,'0')}:${String(r.date.getMinutes()).padStart(2,'0')}`;
+    const verifPill = r.isVerified
+      ? '<span class="pill pill-emerald">Verified</span>'
+      : '<span class="pill pill-crimson">Unverified</span>';
+    const repCell = r.rep === 'Unknown'
+      ? '<span style="color:var(--text-faint)">Unknown</span>'
+      : escapeHtml(r.rep);
+    return `<tr>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim)">${escapeHtml(ts)}</td>
+      <td>${escapeHtml(r.accountName)}</td>
+      <td>${repCell}</td>
+      <td style="color:var(--text-dim)">${escapeHtml(r.zsm || '—')}</td>
+      <td style="color:var(--text-dim)">${escapeHtml(r.city || '—')}</td>
+      <td>${verifPill}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------- Meetings: render all ---------- */
+function mRenderAll() {
+  refreshColors();
+  applyMeetingFilters();
+  mRenderKPIs();
+  mRenderTrend();
+  mRenderVerifTrend();
+  mRenderTopAndCompliance();
+  mRenderCity();
+  mRenderManagerRollups();
+  mRenderDowAndTod();
+  mRenderClients();
+  mRenderTable();
+}
+
+/* ---------- Meetings: bootstrap ---------- */
+async function bootstrapMeetings() {
+  if (state.meetings.loaded || state.meetings.loading) return;
+  state.meetings.loading = true;
+  document.getElementById('m-kpi-grid').innerHTML =
+    '<div class="loading" style="grid-column: 1 / -1;">Loading meetings…</div>';
+  try {
+    const { csv } = await loadMeetingsData(false);
+    state.meetings.rows = parseMeetingsCsv(csv);
+    if (!state.meetings.rows.length) throw new Error('Meetings sheet returned 0 valid rows.');
+    state.meetings.loaded = true;
+    buildMeetingFilterOptions();
+    mRenderAll();
+  } catch (err) {
+    console.error(err);
+    document.getElementById('m-kpi-grid').innerHTML =
+      `<div class="empty-state" style="grid-column:1/-1;color:var(--crimson)">Failed to load meetings sheet.<br><span style="font-size:11px;color:var(--text-faint)">${escapeHtml(err.message)}</span></div>`;
+  } finally {
+    state.meetings.loading = false;
+  }
+}
+
+/* ---------- Meetings: filter + tab event handlers ---------- */
+document.getElementById('m-filter-year').addEventListener('change', (e) => {
+  state.meetings.filters.year = e.target.value;
+  populateMeetingMonthFilter();
+  if (state.meetings.loaded) mRenderAll();
+});
+document.getElementById('m-filter-month').addEventListener('change', (e) => {
+  state.meetings.filters.month = e.target.value;
+  if (state.meetings.loaded) mRenderAll();
+});
+['m-filter-city','m-filter-zsm','m-filter-verified'].forEach(id => {
+  document.getElementById(id).addEventListener('change', (e) => {
+    const key = id.replace('m-filter-','');
+    state.meetings.filters[key] = e.target.value;
+    if (state.meetings.loaded) mRenderAll();
+  });
+});
+
+/* ---------- Tab switching ---------- */
+document.querySelectorAll('.tab-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    state.activeTab = tab;
+    document.querySelectorAll('.tab-nav button').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-pane').forEach(p =>
+      p.classList.toggle('active', p.id === `pane-${tab}`));
+    if (tab === 'meetings' && !state.meetings.loaded && !state.meetings.loading) {
+      bootstrapMeetings();
+    }
   });
 });
 
